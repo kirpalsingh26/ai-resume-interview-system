@@ -1,0 +1,38 @@
+jwt:
+  secret: test-jwt-secret-key-that-is-at-least-thirty-two-chars
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.mail.MailSenderAutoConfiguration
+  datasource:
+    url: jdbc:h2:mem:estimateai;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate.dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+  data:
+    redis:
+      url: redis://localhost:6379
+management:
+  health:
+    redis:
+      enabled: false
+    mail:
+      enabled: false
+app:
+  jwt:
+    secret: test-jwt-secret-key-that-is-at-least-thirty-two-chars
+  bootstrap:
+    super-admin-email:
+    super-admin-password:
+  storage:
+    local-path: ./target/test-storage
+    signing-secret: test-storage-signing-secret-change

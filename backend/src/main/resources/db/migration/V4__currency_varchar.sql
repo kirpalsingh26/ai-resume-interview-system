@@ -1,0 +1,4 @@
+ALTER TABLE subscription_plans ALTER COLUMN currency TYPE VARCHAR(3);
+ALTER TABLE estimates ALTER COLUMN currency TYPE VARCHAR(3);
+ALTER TABLE razorpay_orders ALTER COLUMN currency TYPE VARCHAR(3);
+ALTER TABLE payments ALTER COLUMN currency TYPE VARCHAR(3);

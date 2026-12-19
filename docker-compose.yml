@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: estimateai
+      POSTGRES_USER: estimateai
+      POSTGRES_PASSWORD: change-me
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estimateai -d estimateai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/estimateai
+      DATABASE_USERNAME: estimateai
+      DATABASE_PASSWORD: change-me
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: local-dev-only-change-me-jwt-secret-key-min-32b
+      AI_SERVICE_URL: http://aimodel:8081
+      AI_SERVICE_SECRET: local-dev-internal-ai-secret
+      CORS_ORIGINS: http://localhost:3000
+      APP_PUBLIC_URL: http://localhost:3000
+      COOKIE_SECURE: "false"
+      BOOTSTRAP_SUPER_ADMIN_EMAIL: admin@localhost
+      BOOTSTRAP_SUPER_ADMIN_PASSWORD: change-me-admin-password
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  aimodel:
+    build:
+      context: ./aimodel
+    environment:
+      AI_SERVICE_SECRET: local-dev-internal-ai-secret
+      MODEL_VERSION: estimate-extractor-v0.1.0
+      REDIS_URL: redis://redis:6379
+      VECTOR_DATABASE_URL: postgresql://estimateai:change-me@postgres:5432/estimateai
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
